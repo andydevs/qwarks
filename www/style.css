@@ -1,3 +1,4 @@
+/* Global styles for the demo site: Tailwind CSS and its theme overrides. */
 @import "tailwindcss";
 
 @theme {

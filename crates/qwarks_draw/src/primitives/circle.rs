@@ -6,10 +6,15 @@ use std::f64::consts::TAU;
 
 /// A circle defined by a center point and radius, with independent fill/stroke toggles.
 pub struct Circle {
+    /// The center's x-coordinate.
     cx: f64,
+    /// The center's y-coordinate.
     cy: f64,
+    /// Radius, in canvas pixels.
     radius: f64,
+    /// Whether the interior is filled.
     fill: bool,
+    /// Whether the outline is stroked.
     stroke: bool,
 }
 

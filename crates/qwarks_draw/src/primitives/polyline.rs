@@ -8,7 +8,9 @@ use crate::{Canvas, Draw};
 /// Borrows its points rather than owning them, since polylines are typically
 /// constructed immediately before being drawn and discarded afterward.
 pub struct Polyline<'a> {
+    /// Vertices as `(x, y)`, in drawing order.
     points: &'a [(f64, f64)],
+    /// Whether the last point connects back to the first.
     closed: bool,
 }
 

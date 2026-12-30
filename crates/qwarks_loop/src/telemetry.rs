@@ -5,6 +5,7 @@
 //! and its recurring frame closure.
 
 use crate::adapter::FrameReqId;
+use crate::time::Time;
 use std::cell::RefCell;
 use std::rc::Rc;
 
@@ -14,12 +15,11 @@ pub struct FrameCtx {
     /// Number of frames that completed before this one, starting at `0` on
     /// the first frame.
     pub frame_count: u32,
-    /// The `DOMHighResTimeStamp` provided by `requestAnimationFrame` for the current frame,
-    /// in milliseconds.
-    pub timestamp: f64,
-    /// Time elapsed since the previous frame in milliseconds.
-    /// On the first frame this is `0.0`.
-    pub delta: f64,
+    /// The `DOMHighResTimeStamp` provided by `requestAnimationFrame` for the current frame.
+    pub timestamp: Time,
+    /// Time elapsed since the previous frame.
+    /// On the first frame this is [`Time::ZERO`].
+    pub delta: Time,
 }
 
 /// Internal state tracked between animation frames.
@@ -48,7 +48,7 @@ pub(crate) struct Telemetry {
     /// first frame.
     ///
     /// Used to compute `delta` in [`make_frame_ctx`](Self::make_frame_ctx).
-    last_timestamp: Option<f64>,
+    last_timestamp: Option<Time>,
 }
 
 impl Telemetry {
@@ -67,17 +67,16 @@ impl Telemetry {
 
     /// Builds a [`FrameCtx`] for the current frame.
     ///
-    /// `delta` is computed as `timestamp - last_timestamp`, or `0.0` on the
+    /// `delta` is computed as `timestamp - last_timestamp`, or [`Time::ZERO`] on the
     /// first frame when no previous timestamp exists.
     ///
     /// # Parameters
-    /// - `timestamp`: The `DOMHighResTimeStamp` for the current frame, in
-    ///   milliseconds.
+    /// - `timestamp`: The `DOMHighResTimeStamp` for the current frame.
     ///
     /// # Returns
     /// The context to pass to the user callback.
-    pub(crate) fn make_frame_ctx(&self, timestamp: f64) -> FrameCtx {
-        let delta = self.last_timestamp.map(|last| timestamp - last).unwrap_or(0.0);
+    pub(crate) fn make_frame_ctx(&self, timestamp: Time) -> FrameCtx {
+        let delta = self.last_timestamp.map(|last| timestamp - last).unwrap_or(Time::ZERO);
         FrameCtx { frame_count: self.frame_count, timestamp, delta }
     }
 
@@ -104,7 +103,7 @@ impl Telemetry {
     /// # Side Effects
     /// Increments `frame_count`, stores `timestamp` as `last_timestamp`, and
     /// stores `frame_request_id` as `pending_id`.
-    pub(crate) fn update_state(&mut self, timestamp: f64, frame_request_id: FrameReqId) {
+    pub(crate) fn update_state(&mut self, timestamp: Time, frame_request_id: FrameReqId) {
         self.frame_count += 1;
         self.last_timestamp = Some(timestamp);
         self.pending_id = Some(frame_request_id);

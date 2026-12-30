@@ -1,12 +1,15 @@
-//! Stroke styling for [`Draw`] shapes, applied around a [`Draw`] call.
+//! Stroke and fill styling for [`Draw`] shapes, applied around a [`Draw`] call.
 
 use crate::macros::builder_fns;
 use crate::{Canvas, Draw};
 
 /// Stroke and fill appearance applied when drawing a [`Styled`] shape.
 pub struct Style {
+    /// Stroke color, as a CSS color string.
     stroke: String,
+    /// Stroke width, in canvas pixels.
     line_width: f64,
+    /// Fill color, as a CSS color string.
     fill: String,
 }
 
@@ -23,18 +26,20 @@ impl Default for Style {
 
 /// A [`Draw`] shape paired with the [`Style`] it should be drawn with.
 pub struct Styled<D: Draw> {
+    /// The wrapped shape.
     inner: D,
+    /// Appearance applied while drawing `inner`.
     style: Style,
 }
 
 impl<D: Draw> Styled<D> {
-    /// Wraps `shape` with the default [`Style`].
+    /// Wraps `inner` with the default [`Style`].
     ///
     /// # Parameters
-    /// - `shape`: the shape to style.
+    /// - `inner`: the shape to style.
     ///
     /// # Returns
-    /// A [`Styled`] wrapping `shape` with the default style.
+    /// A [`Styled`] wrapping `inner` with the default style.
     pub fn new(inner: D) -> Self {
         let style = Style::default();
         Self { inner, style }

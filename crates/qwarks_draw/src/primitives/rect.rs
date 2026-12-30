@@ -6,11 +6,17 @@ use crate::{Canvas, Draw};
 /// A rectangle defined by its top-left corner and dimensions, with independent
 /// fill/stroke toggles.
 pub struct Rect {
+    /// The top-left corner's x-coordinate.
     x: f64,
+    /// The top-left corner's y-coordinate.
     y: f64,
+    /// Width, in canvas pixels.
     width: f64,
+    /// Height, in canvas pixels.
     height: f64,
+    /// Whether the interior is filled.
     fill: bool,
+    /// Whether the outline is stroked.
     stroke: bool,
 }
 
