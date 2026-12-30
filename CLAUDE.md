@@ -20,7 +20,8 @@ workspace that compiles to WebAssembly and runs in the browser.
   Frame scheduling goes through the internal `FrameAdapter` trait so it can be
   mocked; `BrowserAdapter` is the real implementation. `rlib` only.
 - `www/` — `qwarks-www` `cdylib` crate (wasm-bindgen entry point in
-  `src/lib.rs`, `log!`/`warn!`/`error!` console macros in `src/console.rs`)
+  `src/lib.rs`, the solar system scene in `src/solar_system.rs`,
+  `log!`/`warn!`/`error!` console macros in `src/console.rs`)
   plus a Vite + Tailwind CSS site (`index.html`, `main.js`, `style.css`,
   `vite.config.js`, and the wasm-pack build/watch plugin in
   `plugins/vite-plugin-wasm-pack.js`).
