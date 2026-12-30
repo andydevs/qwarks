@@ -1,12 +1,18 @@
 //! An axis-aligned rectangle primitive.
 
-use crate::{Canvas, Shape};
+use crate::shape::Shape;
+use crate::styled::gen_into_styled;
+use crate::Canvas;
 
 /// A rectangle defined by its top-left corner and dimensions.
 pub struct Rect {
+    /// The top-left corner's x-coordinate.
     x: f64,
+    /// The top-left corner's y-coordinate.
     y: f64,
+    /// The width, in pixels.
     width: f64,
+    /// The height, in pixels.
     height: f64,
 }
 
@@ -25,6 +31,8 @@ impl Rect {
         Self { x, y, width, height }
     }
 }
+
+gen_into_styled!(Rect);
 
 impl Shape for Rect {
     /// Traces the rectangle's outline.

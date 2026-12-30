@@ -1,10 +1,14 @@
 //! A single straight line segment primitive.
 
-use crate::{Canvas, Shape};
+use crate::shape::Shape;
+use crate::styled::gen_into_styled;
+use crate::Canvas;
 
 /// A straight line segment between two points.
 pub struct Line {
+    /// The `(x, y)` coordinates of the first endpoint.
     start: (f64, f64),
+    /// The `(x, y)` coordinates of the second endpoint.
     end: (f64, f64),
 }
 
@@ -21,6 +25,8 @@ impl Line {
         Self { start, end }
     }
 }
+
+gen_into_styled!(Line);
 
 impl Shape for Line {
     /// Traces a path from this line's start point to its end point.

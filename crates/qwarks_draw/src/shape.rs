@@ -1,6 +1,6 @@
 //! Defines the [`Shape`] trait implemented by every geometric primitive.
 
-use crate::{Canvas, Styled};
+use crate::Canvas;
 
 /// Geometry that can add itself to a [`Canvas`]'s current path.
 ///
@@ -16,10 +16,4 @@ pub trait Shape {
     /// fill, or stroke.
     fn trace(&self, canvas: &Canvas);
 
-    fn into_styled(self) -> Styled<Self>
-    where
-        Self: Sized,
-    {
-        Styled::<Self>::from(self)
-    }
 }

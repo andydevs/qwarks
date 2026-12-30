@@ -1,13 +1,17 @@
 //! A multi-point connected line segment primitive.
 
-use crate::{Canvas, Shape};
+use crate::shape::Shape;
+use crate::styled::gen_into_styled;
+use crate::Canvas;
 
 /// A connected sequence of line segments defined by an ordered list of points.
 ///
 /// Borrows its points rather than owning them, since polylines are typically
 /// constructed immediately before being drawn and discarded afterward.
 pub struct Polyline<'a> {
+    /// The `(x, y)` coordinates to connect, in drawing order.
     points: &'a [(f64, f64)],
+    /// Whether the last point connects back to the first.
     closed: bool,
 }
 
@@ -25,10 +29,10 @@ impl<'a> Polyline<'a> {
 }
 
 impl<'a> Polyline<'a> {
-    /// Sets the `closed`.
+    /// Sets whether the path is closed.
     ///
     /// # Parameters
-    /// - `closed`: if `true`, the stroked path connects the last point back to the first.
+    /// - `closed`: if `true`, the path connects the last point back to the first.
     ///
     /// # Returns
     /// `Self`, for method chaining.
@@ -37,6 +41,8 @@ impl<'a> Polyline<'a> {
         self
     }
 }
+
+gen_into_styled!(Polyline<'a>);
 
 impl<'a> Shape for Polyline<'a> {
     /// Traces a single connected path through this polyline's points. If [`closed`](Polyline::closed)
