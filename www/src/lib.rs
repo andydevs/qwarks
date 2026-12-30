@@ -62,7 +62,7 @@ fn start() {
     let my_canvas = Canvas::from_selector("#solar-system").expect("Can't make canvas");
 
     let rl = RAFLoop::new(move |ctx: FrameCtx| {
-        let t = ctx.timestamp / 1000.0;
+        let t = ctx.timestamp.to_seconds();
         let (width, height) = my_canvas.dimensions();
         let x0 = f64::from(width) / 2.0;
         let y0 = f64::from(height) / 2.0;
