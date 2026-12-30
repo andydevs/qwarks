@@ -4,6 +4,7 @@
 //! the user callback, requests the next frame through a [`FrameAdapter`], and
 //! records the new request ID. Dropping the loop cancels the pending request.
 
+use crate::Time;
 use crate::adapter::{BrowserAdapter, FrameAdapter};
 use crate::telemetry::{FrameCtx, Telemetry};
 use std::cell::RefCell;
@@ -12,7 +13,7 @@ use wasm_bindgen::JsValue;
 use wasm_bindgen::closure::ScopedClosure;
 
 /// Internal frame callback handle type
-type JsCallbackHandle = Option<ScopedClosure<'static, dyn FnMut(f64)>>;
+type JsRafCallbackHandle = Option<ScopedClosure<'static, dyn FnMut(f64)>>;
 
 /// An active `requestAnimationFrame` loop.
 ///
@@ -34,7 +35,7 @@ pub struct RAFLoop {
     /// The recurring closure passed to `requestAnimationFrame`.
     /// Kept alive for the lifetime of the loop
     #[expect(unused, reason = "Exists to prevent closure from being dropped")]
-    handle: Rc<RefCell<JsCallbackHandle>>,
+    handle: Rc<RefCell<JsRafCallbackHandle>>,
     /// Shared loop state (frame count, last timestamp, pending request ID).
     telemetry: Rc<RefCell<Telemetry>>,
     /// Adapter used to call `requestAnimationFrame` / `cancelAnimationFrame`.
@@ -90,7 +91,7 @@ impl RAFLoop {
         console_error_panic_hook::set_once();
 
         // Setup callback and telemetry. Generate frame callback
-        let handle: Rc<RefCell<JsCallbackHandle>> = Rc::new(RefCell::new(None));
+        let handle: Rc<RefCell<JsRafCallbackHandle>> = Rc::new(RefCell::new(None));
         let telemetry = Telemetry::create_new_handle();
         let new_closure = Self::js_closure(&adapter, &telemetry, &handle, callback);
         *handle.borrow_mut() = new_closure;
@@ -122,16 +123,19 @@ impl RAFLoop {
     fn js_closure(
         adapter: &Rc<dyn FrameAdapter>,
         telemetry: &Rc<RefCell<Telemetry>>,
-        handle: &Rc<RefCell<JsCallbackHandle>>,
+        handle: &Rc<RefCell<JsRafCallbackHandle>>,
         mut user_callback: impl FnMut(FrameCtx) + 'static,
-    ) -> JsCallbackHandle {
+    ) -> JsRafCallbackHandle {
         // Make RC clones of handle, adapter, and telemetry
         let inner_handle = Rc::clone(handle);
         let inner_adapter = Rc::clone(adapter);
         let inner_telemetry = Rc::clone(telemetry);
 
         // Create callback closure
-        Some(ScopedClosure::own(move |timestamp| {
+        Some(ScopedClosure::own(move |timestamp_ms| {
+            // Create time struct from timestamp
+            let timestamp = Time::from_millis(timestamp_ms);
+
             // Create ctx and do callback
             let inner_telemetry_ref = inner_telemetry.borrow();
             let ctx = inner_telemetry_ref.make_frame_ctx(timestamp);
@@ -159,7 +163,7 @@ impl RAFLoop {
     /// Registers a pending animation frame request with `adapter`.
     fn request_next_frame_with_adapter(
         adapter: &Rc<dyn FrameAdapter>,
-        handle: &RefCell<JsCallbackHandle>,
+        handle: &RefCell<JsRafCallbackHandle>,
     ) -> Result<i32, JsValue> {
         let err = JsValue::from("Loop closure was None during frame request");
         let handle_ref = handle.borrow();
