@@ -26,7 +26,9 @@
 mod adapter;
 mod rafloop;
 mod telemetry;
+mod time;
 
 // Public exports
 pub use rafloop::RAFLoop;
 pub use telemetry::FrameCtx;
+pub use time::Time;
