@@ -1,8 +1,8 @@
-//! Defines the [`Draw`] trait implemented by every drawable primitive.
+//! Defines the [`Draw`] trait implemented by everything that can be drawn.
 
 use crate::Canvas;
 
-/// A shape or primitive that can render itself onto a [`Canvas`].
+/// Anything that can render itself onto a [`Canvas`].
 pub trait Draw {
     /// Renders this value onto `canvas`.
     ///

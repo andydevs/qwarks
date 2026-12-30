@@ -1,7 +1,6 @@
 //! A multi-point connected line segment primitive.
 
-use crate::macros::builder_fns;
-use crate::{Canvas, Draw};
+use crate::{Canvas, Shape};
 
 /// A connected sequence of line segments defined by an ordered list of points.
 ///
@@ -25,29 +24,31 @@ impl<'a> Polyline<'a> {
     }
 }
 
-builder_fns! {
-    impl<'a> Polyline<'a> {
-        /// if `true`, the stroked path connects the last point back to the first.
-        pub closed: bool,
+impl<'a> Polyline<'a> {
+    /// Sets the `closed`.
+    ///
+    /// # Parameters
+    /// - `closed`: if `true`, the stroked path connects the last point back to the first.
+    ///
+    /// # Returns
+    /// `Self`, for method chaining.
+    pub fn closed(mut self, closed: bool) -> Self {
+        self.closed = closed;
+        self
     }
 }
 
-impl<'a> Draw for Polyline<'a> {
-    /// Strokes a single connected path through this polyline's points, using the canvas
-    /// context's current stroke style and line width. If [`closed`](Polyline::closed) was
-    /// set, the path is closed back to its first point before stroking.
+impl<'a> Shape for Polyline<'a> {
+    /// Traces a single connected path through this polyline's points. If [`closed`](Polyline::closed)
+    /// was set, the path is closed back to its first point.
     ///
     /// # Side Effects
-    /// Issues `beginPath`/`moveTo`/`lineTo`/`closePath`/`stroke` calls on `canvas`'s 2D
-    /// rendering context. Does nothing if the polyline has no points.
-    fn draw(&self, canvas: &Canvas) {
-        let Some((x0, y0)) = self.points.first() else {
+    /// Issues `moveTo`/`lineTo`/`closePath` calls on `canvas`'s 2D rendering context. Does nothing if
+    /// the polyline has no points.
+    fn trace(&self, canvas: &Canvas) {
+        let Some(((x0, y0), rest)) = self.points.split_first() else {
             return;
         };
-        let Some(rest) = self.points.get(1..) else {
-            return;
-        };
-        canvas.ctx().begin_path();
         canvas.ctx().move_to(*x0, *y0);
         for (x, y) in rest {
             canvas.ctx().line_to(*x, *y);
@@ -55,6 +56,5 @@ impl<'a> Draw for Polyline<'a> {
         if self.closed {
             canvas.ctx().close_path();
         }
-        canvas.ctx().stroke();
     }
 }

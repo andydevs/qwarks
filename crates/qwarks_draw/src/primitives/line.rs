@@ -1,6 +1,6 @@
 //! A single straight line segment primitive.
 
-use crate::{Canvas, Draw};
+use crate::{Canvas, Shape};
 
 /// A straight line segment between two points.
 pub struct Line {
@@ -22,16 +22,13 @@ impl Line {
     }
 }
 
-impl Draw for Line {
-    /// Traces a path from this line's start point to its end point and strokes it.
+impl Shape for Line {
+    /// Traces a path from this line's start point to its end point.
     ///
     /// # Side Effects
-    /// Issues `beginPath`/`moveTo`/`lineTo`/`stroke` calls on `canvas`'s 2D rendering
-    /// context, using its current stroke style and line width.
-    fn draw(&self, canvas: &Canvas) {
-        canvas.ctx().begin_path();
+    /// Issues `moveTo`/`lineTo` calls on `canvas`'s 2D rendering context.
+    fn trace(&self, canvas: &Canvas) {
         canvas.ctx().move_to(self.start.0, self.start.1);
         canvas.ctx().line_to(self.end.0, self.end.1);
-        canvas.ctx().stroke();
     }
 }

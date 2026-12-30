@@ -1,7 +1,7 @@
 //! WebAssembly entry point for the qwarks demo site.
 
 mod console;
-use qwarks_draw::{Canvas, Circle, Draw, Styled};
+use qwarks_draw::{Canvas, Circle, Draw, Shape};
 use qwarks_loop::{FrameCtx, RAFLoop};
 use wasm_bindgen::prelude::*;
 
@@ -46,9 +46,10 @@ impl Body {
 
 impl Draw for Body {
     fn draw(&self, canvas: &Canvas) {
-        let circle = Circle::new(self.x, self.y, self.shape.radius).fill(true).stroke(true);
-        let styled = Styled::new(circle).fill(self.shape.color);
-        styled.draw(canvas);
+        Circle::new(self.x, self.y, self.shape.radius)
+            .into_styled()
+            .fill(self.shape.color)
+            .draw(canvas);
     }
 }
 
