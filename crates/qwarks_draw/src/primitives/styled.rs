@@ -106,14 +106,18 @@ impl<S: Shape> Draw for Styled<S> {
         let ctx = canvas.ctx();
         ctx.save();
         ctx.begin_path();
-        self.shape.trace(canvas);
         if let Some(fill) = &self.style.fill {
             ctx.set_fill_style_str(fill);
-            ctx.fill();
         }
         if let Some(stroke) = &self.style.stroke {
             ctx.set_stroke_style_str(stroke);
             ctx.set_line_width(self.style.line_width);
+        }
+        self.shape.trace(canvas);
+        if self.style.fill.is_some() {
+            ctx.fill();
+        }
+        if self.style.stroke.is_some() {
             ctx.stroke();
         }
         ctx.restore();
