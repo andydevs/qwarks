@@ -1,3 +1,7 @@
+/**
+ * @file Vite configuration for the demo site: Tailwind CSS plus the wasm-pack
+ * build and watch plugin.
+ */
 import { defineConfig } from 'vite'
 import tailwindcss from '@tailwindcss/vite'
 import wasmPackPlugin from './plugins/vite-plugin-wasm-pack.js'

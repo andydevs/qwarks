@@ -4,7 +4,9 @@ use crate::{Canvas, Draw};
 
 /// A straight line segment between two points.
 pub struct Line {
+    /// The first endpoint, as `(x, y)`.
     start: (f64, f64),
+    /// The second endpoint, as `(x, y)`.
     end: (f64, f64),
 }
 

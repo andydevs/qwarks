@@ -15,11 +15,10 @@ pub struct FrameCtx {
     /// Number of frames that completed before this one, starting at `0` on
     /// the first frame.
     pub frame_count: u32,
-    /// The `DOMHighResTimeStamp` provided by `requestAnimationFrame` for the current frame,
-    /// in milliseconds.
+    /// The `DOMHighResTimeStamp` provided by `requestAnimationFrame` for the current frame.
     pub timestamp: Time,
-    /// Time elapsed since the previous frame in milliseconds.
-    /// On the first frame this is `0.0`.
+    /// Time elapsed since the previous frame.
+    /// On the first frame this is [`Time::ZERO`].
     pub delta: Time,
 }
 
@@ -68,12 +67,11 @@ impl Telemetry {
 
     /// Builds a [`FrameCtx`] for the current frame.
     ///
-    /// `delta` is computed as `timestamp - last_timestamp`, or `0.0` on the
+    /// `delta` is computed as `timestamp - last_timestamp`, or [`Time::ZERO`] on the
     /// first frame when no previous timestamp exists.
     ///
     /// # Parameters
-    /// - `timestamp`: The `DOMHighResTimeStamp` for the current frame, in
-    ///   milliseconds.
+    /// - `timestamp`: The `DOMHighResTimeStamp` for the current frame.
     ///
     /// # Returns
     /// The context to pass to the user callback.

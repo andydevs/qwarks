@@ -1,3 +1,7 @@
+/**
+ * @file Vite plugins that build the wasm package with wasm-pack, and rebuild it
+ * when Rust sources change under the dev server.
+ */
 import { spawn } from 'node:child_process'
 import path from 'node:path'
 
@@ -5,10 +9,28 @@ import path from 'node:path'
 // to www/. Vite doesn't watch the ones outside www/ by default.
 const rustPaths = ['../Cargo.toml', '../Cargo.lock', '../crates', 'Cargo.toml', 'src']
 
-// Whether a changed file can affect the wasm package
+/**
+ * Reports whether a changed file can affect the wasm package.
+ *
+ * @param {string} file - Path of the changed file.
+ * @returns {boolean} True for Rust sources and Cargo manifest or lock files.
+ */
 const isRustSource = (file) => /\.rs$|Cargo\.(toml|lock)$/.test(file)
 
-// Builds the wasm package into pkg/, rejecting if wasm-pack can't be run or fails
+/**
+ * Builds the wasm package with `wasm-pack build`.
+ *
+ * Side effects: spawns a wasm-pack process, which writes into `outDir`.
+ *
+ * @param {object} options - Build options.
+ * @param {string} options.cwd - Directory of the crate to build.
+ * @param {boolean} options.dev - Whether to make a development build.
+ * @param {string} options.target - wasm-pack `--target` value.
+ * @param {string} options.outDir - Output directory, relative to `cwd`.
+ * @param {string} options.outName - Base name of the generated files.
+ * @returns {Promise<void>} Resolves when the build succeeds.
+ * @throws {Error} Rejects if wasm-pack can't be run or exits with a non-zero code.
+ */
 function wasmPack({ cwd, dev, target, outDir, outName }) {
     const devArgs = dev ? ['--dev'] : []
     const args = ['build', ...devArgs, '--target', target, '--out-dir', outDir, '--out-name', outName]
@@ -30,7 +52,12 @@ class WasmPackWatcher {
     // Name of logger to show before logs
     #loggerRootName = 'wasm-pack'
 
-    // Constructs new wasm-pack watcher from the given server and the package name to build
+    /**
+     * Creates a watcher for a dev server.
+     *
+     * @param {import('vite').ViteDevServer} server - The dev server to watch with and reload.
+     * @param {string} packageName - Base name of the generated package files.
+     */
     constructor(server, packageName) {
         this.server = server
         this.root = server.config.root
@@ -38,7 +65,13 @@ class WasmPackWatcher {
         this.packageName = packageName
     }
 
-    // Builds the package, then watches the Rust sources for changes
+    /**
+     * Starts a first build, without waiting for it, and watches the Rust sources.
+     *
+     * Side effects: adds paths and a listener to the server's file watcher.
+     *
+     * @returns {Promise<void>} Resolves once the watcher is set up.
+     */
     async start() {
         this.#logInfo('Starting up...')
         this.#build()
@@ -51,7 +84,15 @@ class WasmPackWatcher {
         })
     }
 
-    // Queues a rebuild for a changed file, starting one unless a build is running
+    /**
+     * Queues a rebuild for a changed file, starting one unless a build is running.
+     *
+     * Side effects: runs builds and reloads the page after each successful one.
+     *
+     * @param {string} file - Path of the changed file.
+     * @returns {Promise<void>} Resolves when no more changes are pending, or at once
+     * if a build was already running.
+     */
     async #onChange(file) {
         this.#logInfo(`${file} changed`)
         this.#pending ??= file
@@ -65,7 +106,13 @@ class WasmPackWatcher {
         this.#building = false
     }
 
-    // Runs a dev build, logging the outcome, and reports whether it succeeded
+    /**
+     * Runs a dev build and logs the outcome.
+     *
+     * Side effects: writes the wasm package into `pkg/`.
+     *
+     * @returns {Promise<boolean>} Whether the build succeeded.
+     */
     async #build() {
         this.#logInfo('Starting build...')
         try {
@@ -79,19 +126,35 @@ class WasmPackWatcher {
         }
     }
 
-    // Drops cached modules and tells the page to reload with the new package
+    /**
+     * Drops cached modules and tells the page to reload with the new package.
+     *
+     * Side effects: invalidates the module graph and sends a full reload.
+     *
+     * @returns {void}
+     */
     #reload() {
         this.#logInfo('Reload page')
         this.server.moduleGraph.invalidateAll()
         this.server.ws.send({ type: 'full-reload' })
     }
 
-    // Logs a message to the console at level info
+    /**
+     * Logs a message at level info.
+     *
+     * @param {string} message - The message to log.
+     * @returns {void}
+     */
     #logInfo(message) {
         this.logger.info(`[${this.#loggerRootName}] ${message}`, { timestamp: true })
     }
 
-    // Logs a message to the console at level error
+    /**
+     * Logs a message at level error.
+     *
+     * @param {string} message - The message to log.
+     * @returns {void}
+     */
     #logError(message) {
         this.logger.error(`[${this.#loggerRootName}] ${message}`, { timestamp: true })
     }
@@ -103,6 +166,12 @@ const wasmPackageName = 'qwarks_www'
 const buildPlugin = {
     name: 'wasm-pack-build',
     apply: 'build',
+    /**
+     * Makes a release build before bundling.
+     *
+     * @returns {Promise<void>} Resolves when the build succeeds.
+     * @throws {Error} If wasm-pack can't be run or fails.
+     */
     async buildStart() {
         await wasmPack({ cwd: this.environment.config.root, dev: false, target: 'web', outDir: 'pkg', outName: wasmPackageName })
     }
@@ -112,11 +181,22 @@ const buildPlugin = {
 const watchPlugin = {
     name: 'wasm-pack-watch',
     apply: 'serve',
+    /**
+     * Starts a watcher on the dev server.
+     *
+     * @param {import('vite').ViteDevServer} server - The dev server.
+     * @returns {Promise<void>} Resolves once the watcher is set up.
+     */
     async configureServer(server) {
         await new WasmPackWatcher(server, 'qwarks_www').start()
     }
 }
 
+/**
+ * Creates the wasm-pack plugins.
+ *
+ * @returns {import('vite').Plugin[]} The build plugin and the dev-server watch plugin.
+ */
 export default function wasmPackPlugin() {
     return [buildPlugin, watchPlugin]
 }
