@@ -1,10 +1,14 @@
 //! A single straight line segment primitive.
 
-use crate::{Canvas, Draw};
+use crate::shape::Shape;
+use crate::styled::gen_into_styled;
+use crate::Canvas;
 
 /// A straight line segment between two points.
 pub struct Line {
+    /// The `(x, y)` coordinates of the first endpoint.
     start: (f64, f64),
+    /// The `(x, y)` coordinates of the second endpoint.
     end: (f64, f64),
 }
 
@@ -22,16 +26,15 @@ impl Line {
     }
 }
 
-impl Draw for Line {
-    /// Traces a path from this line's start point to its end point and strokes it.
+gen_into_styled!(Line);
+
+impl Shape for Line {
+    /// Traces a path from this line's start point to its end point.
     ///
     /// # Side Effects
-    /// Issues `beginPath`/`moveTo`/`lineTo`/`stroke` calls on `canvas`'s 2D rendering
-    /// context, using its current stroke style and line width.
-    fn draw(&self, canvas: &Canvas) {
-        canvas.ctx().begin_path();
+    /// Issues `moveTo`/`lineTo` calls on `canvas`'s 2D rendering context.
+    fn trace(&self, canvas: &Canvas) {
         canvas.ctx().move_to(self.start.0, self.start.1);
         canvas.ctx().line_to(self.end.0, self.end.1);
-        canvas.ctx().stroke();
     }
 }

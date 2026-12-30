@@ -1,4 +1,4 @@
-//! Primitive [`Draw`](crate::Draw) shapes: [`Polyline`], [`Circle`], [`Line`], and [`Rect`].
+//! Shape primitives: [`Circle`], [`Line`], [`Polyline`], and [`Rect`].
 
 mod circle;
 mod line;

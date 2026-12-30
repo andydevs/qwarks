@@ -6,7 +6,9 @@ use web_sys::{CanvasRenderingContext2d, HtmlCanvasElement, window};
 
 /// An HTML canvas element paired with the 2D rendering context used to draw on it.
 pub struct Canvas {
+    /// The wrapped `<canvas>` element.
     canvas: HtmlCanvasElement,
+    /// The 2D rendering context of `canvas`.
     ctx: CanvasRenderingContext2d,
 }
 

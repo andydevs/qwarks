@@ -1,16 +1,18 @@
-//! A filled/stroked circle primitive.
+//! A circle primitive.
 
-use crate::macros::builder_fns;
-use crate::{Canvas, Draw};
+use crate::shape::Shape;
+use crate::styled::gen_into_styled;
+use crate::Canvas;
 use std::f64::consts::TAU;
 
-/// A circle defined by a center point and radius, with independent fill/stroke toggles.
+/// A circle defined by a center point and radius.
 pub struct Circle {
+    /// The center point's x-coordinate.
     cx: f64,
+    /// The center point's y-coordinate.
     cy: f64,
+    /// The radius, in pixels.
     radius: f64,
-    fill: bool,
-    stroke: bool,
 }
 
 impl Circle {
@@ -22,43 +24,28 @@ impl Circle {
     /// - `radius`: the circle's radius, in pixels.
     ///
     /// # Returns
-    /// A [`Circle`] with stroke enabled and fill disabled by default.
+    /// The new [`Circle`].
     pub fn new(cx: f64, cy: f64, radius: f64) -> Self {
-        Self { cx, cy, radius, fill: false, stroke: true }
+        Self { cx, cy, radius }
     }
 }
 
-builder_fns! {
-    impl Circle {
-        /// if `true`, the circle's interior is filled using the canvas context's current
-        /// fill style.
-        pub fill: bool,
+gen_into_styled!(Circle);
 
-        /// if `true`, the circle's outline is stroked using the canvas context's current
-        /// stroke style and line width.
-        pub stroke: bool,
-    }
-}
-
-impl Draw for Circle {
-    /// Traces a full circular path and fills and/or strokes it according to this circle's
-    /// [`fill`](Circle::fill) and [`stroke`](Circle::stroke) flags, using the canvas
-    /// context's current fill style, stroke style, and line width.
+impl Shape for Circle {
+    /// Traces a full circular path.
     ///
     /// # Side Effects
-    /// Issues `beginPath`/`arc` calls, followed by `fill` and/or `stroke`, on `canvas`'s 2D
-    /// rendering context. Does nothing if both flags are `false`.
-    fn draw(&self, canvas: &Canvas) {
-        if !self.fill && !self.stroke {
-            return;
-        }
-        canvas.ctx().begin_path();
-        let _ = canvas.ctx().arc(self.cx, self.cy, self.radius, 0.0, TAU);
-        if self.fill {
-            canvas.ctx().fill();
-        }
-        if self.stroke {
-            canvas.ctx().stroke();
-        }
+    /// Issues `moveTo`/`arc` calls on `canvas`'s 2D rendering context.
+    ///
+    /// # Panics
+    /// Panics if `arc` throws, which happens when the radius is negative.
+    fn trace(&self, canvas: &Canvas) {
+        // Move to the arc's start so no line joins it to an earlier subpath.
+        canvas.ctx().move_to(self.cx + self.radius, self.cy);
+        canvas
+            .ctx()
+            .arc(self.cx, self.cy, self.radius, 0.0, TAU)
+            .expect("CIRCLE DRAW FAILED");
     }
 }
